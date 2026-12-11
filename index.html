@@ -16,6 +16,7 @@
     --leaf: #4a7c59;
     --leaf-dark: #2f5a3d;
     --line: #d9d3c1;
+    --gold: #c9a227;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; background: var(--bg); }
@@ -35,12 +36,6 @@
   .sub { color: var(--muted); margin: 0 0 22px; }
   .small { color: var(--muted); font-size: 14px; }
 
-  .progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 22px 0 8px; }
-  .progress > div { height: 100%; width: 0; background: var(--leaf); transition: width 2.2s ease; }
-  .notes { margin: 26px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 15px; }
-  .notes li { padding: 3px 0; opacity: 0; transition: opacity .8s ease; }
-  .notes li.in { opacity: 1; }
-
   button {
     font-family: inherit; font-size: 16px;
     color: var(--leaf-dark); background: transparent;
@@ -53,14 +48,48 @@
   button:disabled { opacity: .4; cursor: not-allowed; }
   #skip { position: fixed; right: 14px; bottom: 14px; z-index: 60; min-height: 40px; padding: 6px 16px; font-size: 14px; background: var(--bg); }
 
-  #question { margin-top: 8px; }
-  .btn-row { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; padding: 24px 0; min-height: 130px; }
-  #yes { transition: transform .25s ease; transform-origin: left center; }
-  #no { transition: left .25s ease, top .25s ease; position: relative; }
-  #no.fleeing { position: fixed; z-index: 40; background: var(--bg); }
-  #fair { margin-top: 16px; color: var(--muted); font-size: 15px; opacity: 0; transition: opacity .6s; }
-  #fair.show { opacity: 1; }
+  /* Szene 1: Overthinking */
+  .typing-label { color: var(--muted); font-size: 14px; margin: 0 0 8px; min-height: 22px; }
+  .typing-label .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  .composer {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 14px 18px; min-height: 58px;
+    font-size: 19px; line-height: 1.4;
+    transition: font-size .4s ease, padding .4s ease;
+  }
+  .composer.final { font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 9vw, 42px); font-weight: 600; padding: 18px 20px; }
+  .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--leaf); vertical-align: text-bottom; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .draft { color: var(--muted); font-size: 13px; margin-top: 8px; min-height: 20px; }
+  #toSlot { margin-top: 28px; opacity: 0; pointer-events: none; transition: opacity .6s ease; }
+  #toSlot.show { opacity: 1; pointer-events: auto; }
 
+  /* Szene 2: Spielautomat */
+  .machine {
+    margin: 24px auto 0; max-width: 360px;
+    background: var(--leaf-dark); border-radius: 22px; padding: 18px 18px 22px;
+    box-shadow: 0 10px 30px rgba(31,61,43,.25), inset 0 -4px 0 rgba(0,0,0,.2);
+  }
+  .machine-title { text-align: center; color: #efe6c8; font-family: Georgia, serif; font-size: 15px; letter-spacing: .18em; text-transform: uppercase; margin: 0 0 12px; }
+  .reels { display: flex; gap: 10px; background: #183223; padding: 10px; border-radius: 14px; }
+  .reel {
+    flex: 1; height: 84px; overflow: hidden; position: relative;
+    background: var(--card); border-radius: 10px;
+    box-shadow: inset 0 8px 10px -6px rgba(0,0,0,.35), inset 0 -8px 10px -6px rgba(0,0,0,.35);
+  }
+  .strip { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .sym { height: 84px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .sym.ja { font-family: Georgia, serif; font-weight: 700; font-size: 30px; color: var(--leaf-dark); }
+  .reel.win { box-shadow: 0 0 0 3px var(--gold), inset 0 8px 10px -6px rgba(0,0,0,.35); }
+  #pull { display: block; margin: 18px auto 0; background: var(--gold); border-color: var(--gold); color: #2a2205; font-weight: 700; }
+  #pull:hover { filter: brightness(1.08); background: var(--gold); }
+  #slotResult { text-align: center; margin: 22px 0 0; min-height: 56px; }
+  #slotResult .house { color: var(--muted); font-style: italic; font-size: 15px; }
+  #toDates { display: block; margin: 16px auto 0; }
+  #fair { text-align: center; margin-top: 26px; font-size: 13px; color: var(--muted); }
+
+  /* Szene 3/4 */
   .slots { display: flex; flex-direction: column; gap: 12px; margin: 18px 0; }
   input, textarea {
     width: 100%; background: var(--card); color: var(--ink);
@@ -71,33 +100,40 @@
   textarea { min-height: 70px; resize: vertical; margin-bottom: 16px; }
   input::placeholder, textarea::placeholder { color: #9aa79c; }
   input:focus, textarea:focus { outline: 2px solid var(--leaf); outline-offset: 1px; }
-
   .copybox { background: var(--card); border: 1px dashed var(--leaf); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
   .hidden { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
-    .scene.active, .notes li, #no, #yes, .progress > div { animation: none; transition: none; }
+    .scene.active, .caret, #toSlot, .composer { animation: none; transition: none; }
   }
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- Szene 1: kurzer Ladescreen -->
+  <!-- Szene 1: Overthinking live -->
   <section class="scene active" id="s1">
-    <h1>Einen Moment …</h1>
-    <p class="sub">Wird klimaneutral geladen.</p>
-    <div class="progress"><div id="bar"></div></div>
-    <ul class="notes" id="notes"></ul>
+    <p class="typing-label" id="typingLabel"></p>
+    <div class="composer" id="composer"><span id="typed"></span><span class="caret"></span></div>
+    <div class="draft" id="draft"></div>
+    <button id="toSlot" class="primary">Antworten</button>
   </section>
 
-  <!-- Szene 2: Frage -->
+  <!-- Szene 2: Spielautomat -->
   <section class="scene" id="s2">
-    <h1 id="question"></h1>
-    <div class="btn-row">
-      <button id="yes" class="primary">Ja</button>
-      <button id="no">Nein</button>
+    <h1>Lass das Glück entscheiden.</h1>
+    <p class="sub">Einmal am Hebel ziehen, bitte.</p>
+    <div class="machine">
+      <p class="machine-title">Treffen Nr. 4</p>
+      <div class="reels">
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+      </div>
+      <button id="pull">Hebel ziehen 🎰</button>
     </div>
-    <div id="fair"></div>
+    <div id="slotResult"></div>
+    <button id="toDates" class="primary hidden">Weiter</button>
+    <p id="fair">Falls doch nicht, schreib mir einfach, alles gut 🙂</p>
   </section>
 
   <!-- Szene 3: Terminvorschläge -->
@@ -130,21 +166,20 @@ const CONFIG = {
   herName: "Nadja",
   myName: "Pauli",
   dateIdea: "Überraschung",
-  // kleine Randnotizen im Ladescreen (gern kürzen oder ergänzen)
-  notes: [
-    "Hinweis: Antworten nur in einem Satz.",
-    "Hinweis: Overthinking lässt sich leider nicht verhindern.",
-    "Hinweis: Ein Casino-Besuch ist nicht ausgeschlossen."
-  ]
+  // Entwürfe, die getippt und wieder gelöscht werden (Overthinking)
+  drafts: [
+    "Hey Nadja, ich wollte mal fragen, ob du vielleicht eventuell Lust hättest, also nur wenn du magst",
+    "Also, wie soll ich sagen",
+    "Würdest du unter Umständen in Erwägung ziehen, gegebenenfalls"
+  ],
+  // die finale Frage (bleibt stehen)
+  question: "Treffen Nr. 4?"
 };
 /* ============================================================ */
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-$("#question").textContent = `${CONFIG.herName}, hast du Lust auf Treffen Nr. 4?`;
 
 function show(id) {
   document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
@@ -152,93 +187,117 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- Szene 1 ---------- */
-let skipped = false, moved = false;
-async function boot() {
-  const ul = $("#notes");
-  ul.innerHTML = CONFIG.notes.map(n => `<li>${esc(n)}</li>`).join("");
-  requestAnimationFrame(() => { $("#bar").style.width = "100%"; });
-  const step = reduced ? 20 : 900;
-  for (const li of ul.children) {
+/* ---------- Szene 1: Overthinking ---------- */
+let skipped = false;
+const typed = $("#typed"), label = $("#typingLabel"), draft = $("#draft");
+
+async function typeText(text) {
+  for (const ch of text) {
+    if (skipped) return;
+    typed.textContent += ch;
+    // leicht unregelmäßig, wirkt menschlicher
+    await sleep(reduced ? 5 : 45 + Math.random() * 70);
+  }
+}
+async function deleteText() {
+  while (typed.textContent.length && !skipped) {
+    typed.textContent = typed.textContent.slice(0, -1);
+    await sleep(reduced ? 2 : 18);
+  }
+}
+
+async function overthink() {
+  label.innerHTML = `${CONFIG.myName} schreibt<span class="dots"></span>`;
+  await sleep(reduced ? 100 : 1200);
+  for (let i = 0; i < CONFIG.drafts.length && !skipped; i++) {
+    draft.textContent = `Entwurf ${i + 1}`;
+    await typeText(CONFIG.drafts[i]);
     if (skipped) break;
-    await sleep(step);
-    li.classList.add("in");
+    await sleep(reduced ? 50 : 900);   // kurzes Zögern
+    await deleteText();
+    if (skipped) break;
+    await sleep(reduced ? 50 : 600);
   }
-  if (!skipped) await sleep(reduced ? 50 : 1400);
-  goQuestion();
+  finishQuestion();
 }
-function goQuestion() {
-  if (moved) return;
-  moved = true;
+
+function finishQuestion() {
+  if (finishQuestion.done) return;
+  finishQuestion.done = true;
+  skipped = true;
   $("#skip").classList.add("hidden");
-  show("#s2");
+  setTimeout(async () => {
+    skipped = false;
+    typed.textContent = "";
+    $("#composer").classList.add("final");
+    draft.textContent = `Entwurf ${CONFIG.drafts.length + 1}. Kurz gehalten.`;
+    await typeText(CONFIG.question);
+    label.textContent = "";
+    await sleep(reduced ? 50 : 500);
+    $("#toSlot").classList.add("show");
+  }, 30);
 }
-$("#skip").addEventListener("click", () => { skipped = true; goQuestion(); });
 
-/* ---------- Szene 2: fliehender Nein-Button ---------- */
-const noBtn = $("#no"), yesBtn = $("#yes");
-const labels = ["Nein", "Sicher?", "Überleg nochmal", "Knopf klemmt", "Gibt's nicht", "Fast …", "Nope", "Okay, Spaß"];
-let tries = 0;
+$("#skip").addEventListener("click", () => { skipped = true; finishQuestion(); });
+$("#toSlot").addEventListener("click", () => { show("#s2"); buildReels(); });
 
-function overlaps(a, b, pad = 12) {
-  return !(a.right + pad < b.left || a.left - pad > b.right || a.bottom + pad < b.top || a.top - pad > b.bottom);
+/* ---------- Szene 2: Spielautomat ---------- */
+const SYMBOLS = ["🍒", "🍋", "🔔", "⭐", "7", "🍀", "🍇"];
+const SYM_H = 84;
+const reels = [...document.querySelectorAll(".reel")];
+let spinning = false, spins = 0;
+
+function symHTML(s) { return `<div class="sym${s === "Ja" ? " ja" : ""}">${s}</div>`; }
+
+function buildReels(length = 0) {
+  reels.forEach((reel, i) => {
+    const strip = reel.querySelector(".strip");
+    reel.classList.remove("win");
+    const items = [];
+    // sichtbares Startsymbol
+    items.push(SYMBOLS[(i * 2) % SYMBOLS.length]);
+    for (let k = 0; k < length + i * 6; k++) items.push(SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+    items.push("Ja");
+    strip.style.transition = "none";
+    strip.style.transform = "translateY(0)";
+    strip.innerHTML = items.map(symHTML).join("");
+  });
 }
 
-function flee() {
-  tries++;
-  noBtn.textContent = labels[Math.min(tries, labels.length - 1)];
-  yesBtn.style.transform = `scale(${Math.min(1 + tries * 0.1, 1.8)})`;
-
-  const margin = 12;
-  if (!noBtn.classList.contains("fleeing")) {
-    const r = noBtn.getBoundingClientRect();
-    noBtn.classList.add("fleeing");
-    noBtn.style.left = r.left + "px";
-    noBtn.style.top = r.top + "px";
-    void noBtn.offsetWidth;
+$("#pull").addEventListener("click", async () => {
+  if (spinning) return;
+  spinning = true;
+  spins++;
+  $("#pull").disabled = true;
+  $("#slotResult").innerHTML = "";
+  buildReels(reduced ? 2 : 18);
+  void reels[0].offsetHeight;
+  const durations = reduced ? [200, 300, 400] : [1800, 2400, 3000];
+  reels.forEach((reel, i) => {
+    const strip = reel.querySelector(".strip");
+    const n = strip.children.length - 1;
+    strip.style.transition = `transform ${durations[i]}ms cubic-bezier(.15,.7,.2,1)`;
+    strip.style.transform = `translateY(-${n * SYM_H}px)`;
+  });
+  for (let i = 0; i < reels.length; i++) {
+    await sleep(durations[i] - (i ? durations[i - 1] : 0));
+    reels[i].classList.add("win");
   }
-  const bw = noBtn.offsetWidth, bh = noBtn.offsetHeight;
-  const maxX = Math.max(margin, window.innerWidth - bw - margin);
-  const maxY = Math.max(margin, window.innerHeight - bh - margin);
-  const yesR = yesBtn.getBoundingClientRect();
-  const cur = noBtn.getBoundingClientRect();
-  let x, y, ok, n = 0;
-  do {
-    x = margin + Math.random() * (maxX - margin);
-    y = margin + Math.random() * (maxY - margin);
-    const box = { left: x, top: y, right: x + bw, bottom: y + bh };
-    ok = !overlaps(box, yesR) && Math.hypot(x - cur.left, y - cur.top) > 80;
-  } while (!ok && ++n < 60);
-  noBtn.style.left = x + "px";
-  noBtn.style.top = y + "px";
-
-  if (tries >= 8) {
-    const f = $("#fair");
-    f.textContent = "Falls nicht, schreib mir einfach, alles gut 🙂";
-    f.classList.add("show");
-  }
-}
-
-// Mobile: schon beim Antippen weg, bevor ein Klick entsteht
-["pointerdown", "touchstart", "mousedown"].forEach(ev =>
-  noBtn.addEventListener(ev, e => { e.preventDefault(); flee(); }, { passive: false }));
-noBtn.addEventListener("click", e => { e.preventDefault(); flee(); });
-noBtn.addEventListener("focus", () => { noBtn.blur(); flee(); });
-noBtn.tabIndex = -1;
-document.addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse" || !$("#s2").classList.contains("active")) return;
-  const r = noBtn.getBoundingClientRect();
-  const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
-  const dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
-  if (Math.hypot(dx, dy) < 100) flee();
+  await sleep(reduced ? 50 : 400);
+  $("#slotResult").innerHTML = spins === 1
+    ? `<strong>Ja · Ja · Ja</strong><br><span class="house">Das Haus gewinnt immer.</span>`
+    : `<strong>Ja · Ja · Ja</strong><br><span class="house">Wie gesagt: Das Haus gewinnt immer.</span>`;
+  $("#toDates").classList.remove("hidden");
+  $("#pull").disabled = false;
+  $("#pull").textContent = "Nochmal versuchen";
+  spinning = false;
 });
-addEventListener("resize", () => { if (noBtn.classList.contains("fleeing")) flee(); });
+$("#toDates").addEventListener("click", () => show("#s3"));
 
 /* ---------- Szene 3: Termine ---------- */
 let chosen = "";
 const d1 = $("#d1"), d2 = $("#d2");
 d1.addEventListener("input", () => { $("#confirm").disabled = !d1.value.trim(); });
-yesBtn.addEventListener("click", () => show("#s3"));
 
 /* ---------- Szene 4 ---------- */
 function replyText() {
@@ -256,7 +315,7 @@ $("#send").addEventListener("click", async () => {
   catch (e) { $("#send").textContent = "Bitte selbst schreiben 🙂"; }
 });
 
-boot();
+overthink();
 </script>
 </body>
 </html>
