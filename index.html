@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurze Frage</title>
+<meta property="og:title" content="Kurze Frage">
+<meta property="og:description" content="Dauert nur eine Minute.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f4f1e8;
+    --card: #fbf9f3;
+    --ink: #1f3d2b;
+    --muted: #6b7d6f;
+    --leaf: #4a7c59;
+    --leaf-dark: #2f5a3d;
+    --line: #d9d3c1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); }
+  body {
+    color: var(--ink);
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px; line-height: 1.55;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app { max-width: 560px; margin: 0 auto; padding: 48px 22px 90px; }
+  .scene { display: none; }
+  .scene.active { display: block; animation: fade .5s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(26px, 7vw, 34px); line-height: 1.2; margin: 0 0 10px; font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .small { color: var(--muted); font-size: 14px; }
+
+  .progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 22px 0 8px; }
+  .progress > div { height: 100%; width: 0; background: var(--leaf); transition: width 2.2s ease; }
+  .notes { margin: 26px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 15px; }
+  .notes li { padding: 3px 0; opacity: 0; transition: opacity .8s ease; }
+  .notes li.in { opacity: 1; }
+
+  button {
+    font-family: inherit; font-size: 16px;
+    color: var(--leaf-dark); background: transparent;
+    border: 1.5px solid var(--leaf); border-radius: 999px;
+    min-height: 48px; padding: 10px 26px; cursor: pointer; touch-action: manipulation;
+  }
+  button:hover { background: #e3ecdf; }
+  button.primary { background: var(--leaf); color: #fff; font-weight: 600; }
+  button.primary:hover { background: var(--leaf-dark); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  #skip { position: fixed; right: 14px; bottom: 14px; z-index: 60; min-height: 40px; padding: 6px 16px; font-size: 14px; background: var(--bg); }
+
+  #question { margin-top: 8px; }
+  .btn-row { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; padding: 24px 0; min-height: 130px; }
+  #yes { transition: transform .25s ease; transform-origin: left center; }
+  #no { transition: left .25s ease, top .25s ease; position: relative; }
+  #no.fleeing { position: fixed; z-index: 40; background: var(--bg); }
+  #fair { margin-top: 16px; color: var(--muted); font-size: 15px; opacity: 0; transition: opacity .6s; }
+  #fair.show { opacity: 1; }
+
+  .slots { display: flex; flex-direction: column; gap: 12px; margin: 18px 0; }
+  input, textarea {
+    width: 100%; background: var(--card); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    font-family: inherit; font-size: 16px;
+  }
+  input { min-height: 48px; }
+  textarea { min-height: 70px; resize: vertical; margin-bottom: 16px; }
+  input::placeholder, textarea::placeholder { color: #9aa79c; }
+  input:focus, textarea:focus { outline: 2px solid var(--leaf); outline-offset: 1px; }
+
+  .copybox { background: var(--card); border: 1px dashed var(--leaf); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+  .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .scene.active, .notes li, #no, #yes, .progress > div { animation: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Szene 1: kurzer Ladescreen -->
+  <section class="scene active" id="s1">
+    <h1>Einen Moment …</h1>
+    <p class="sub">Wird klimaneutral geladen.</p>
+    <div class="progress"><div id="bar"></div></div>
+    <ul class="notes" id="notes"></ul>
+  </section>
+
+  <!-- Szene 2: Frage -->
+  <section class="scene" id="s2">
+    <h1 id="question"></h1>
+    <div class="btn-row">
+      <button id="yes" class="primary">Ja</button>
+      <button id="no">Nein</button>
+    </div>
+    <div id="fair"></div>
+  </section>
+
+  <!-- Szene 3: Terminvorschläge -->
+  <section class="scene" id="s3">
+    <h1>Super. Wann hast du Zeit?</h1>
+    <p class="sub">Schlag mir ein bis zwei Tage vor.</p>
+    <div class="slots">
+      <input id="d1" type="text" autocomplete="off" placeholder="Vorschlag 1, z. B. Fr 18.12., 19 Uhr">
+      <input id="d2" type="text" autocomplete="off" placeholder="Vorschlag 2, z. B. Sa 19.12., 18 Uhr">
+    </div>
+    <textarea id="comment" placeholder="Anmerkung (optional)"></textarea>
+    <button id="confirm" class="primary" disabled>Weiter</button>
+  </section>
+
+  <!-- Szene 4: Abschluss -->
+  <section class="scene" id="s4">
+    <h1>Passt.</h1>
+    <p id="summary"></p>
+    <p>Schreib mir bitte kurz auf WhatsApp, welcher Tag passt. Zum Beispiel:</p>
+    <div class="copybox" id="copytext"></div>
+    <button id="send" class="primary">Text kopieren</button>
+  </section>
+
+</div>
+<button id="skip">Überspringen</button>
+
+<script>
+/* ============ KONFIGURATION: hier alles anpassen ============ */
+const CONFIG = {
+  herName: "Nadja",
+  myName: "Pauli",
+  dateIdea: "Überraschung",
+  // kleine Randnotizen im Ladescreen (gern kürzen oder ergänzen)
+  notes: [
+    "Hinweis: Antworten nur in einem Satz.",
+    "Hinweis: Overthinking lässt sich leider nicht verhindern.",
+    "Hinweis: Ein Casino-Besuch ist nicht ausgeschlossen."
+  ]
+};
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+$("#question").textContent = `${CONFIG.herName}, hast du Lust auf Treffen Nr. 4?`;
+
+function show(id) {
+  document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Szene 1 ---------- */
+let skipped = false, moved = false;
+async function boot() {
+  const ul = $("#notes");
+  ul.innerHTML = CONFIG.notes.map(n => `<li>${esc(n)}</li>`).join("");
+  requestAnimationFrame(() => { $("#bar").style.width = "100%"; });
+  const step = reduced ? 20 : 900;
+  for (const li of ul.children) {
+    if (skipped) break;
+    await sleep(step);
+    li.classList.add("in");
+  }
+  if (!skipped) await sleep(reduced ? 50 : 1400);
+  goQuestion();
+}
+function goQuestion() {
+  if (moved) return;
+  moved = true;
+  $("#skip").classList.add("hidden");
+  show("#s2");
+}
+$("#skip").addEventListener("click", () => { skipped = true; goQuestion(); });
+
+/* ---------- Szene 2: fliehender Nein-Button ---------- */
+const noBtn = $("#no"), yesBtn = $("#yes");
+const labels = ["Nein", "Sicher?", "Überleg nochmal", "Knopf klemmt", "Gibt's nicht", "Fast …", "Nope", "Okay, Spaß"];
+let tries = 0;
+
+function overlaps(a, b, pad = 12) {
+  return !(a.right + pad < b.left || a.left - pad > b.right || a.bottom + pad < b.top || a.top - pad > b.bottom);
+}
+
+function flee() {
+  tries++;
+  noBtn.textContent = labels[Math.min(tries, labels.length - 1)];
+  yesBtn.style.transform = `scale(${Math.min(1 + tries * 0.1, 1.8)})`;
+
+  const margin = 12;
+  if (!noBtn.classList.contains("fleeing")) {
+    const r = noBtn.getBoundingClientRect();
+    noBtn.classList.add("fleeing");
+    noBtn.style.left = r.left + "px";
+    noBtn.style.top = r.top + "px";
+    void noBtn.offsetWidth;
+  }
+  const bw = noBtn.offsetWidth, bh = noBtn.offsetHeight;
+  const maxX = Math.max(margin, window.innerWidth - bw - margin);
+  const maxY = Math.max(margin, window.innerHeight - bh - margin);
+  const yesR = yesBtn.getBoundingClientRect();
+  const cur = noBtn.getBoundingClientRect();
+  let x, y, ok, n = 0;
+  do {
+    x = margin + Math.random() * (maxX - margin);
+    y = margin + Math.random() * (maxY - margin);
+    const box = { left: x, top: y, right: x + bw, bottom: y + bh };
+    ok = !overlaps(box, yesR) && Math.hypot(x - cur.left, y - cur.top) > 80;
+  } while (!ok && ++n < 60);
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  if (tries >= 8) {
+    const f = $("#fair");
+    f.textContent = "Falls nicht, schreib mir einfach, alles gut 🙂";
+    f.classList.add("show");
+  }
+}
+
+// Mobile: schon beim Antippen weg, bevor ein Klick entsteht
+["pointerdown", "touchstart", "mousedown"].forEach(ev =>
+  noBtn.addEventListener(ev, e => { e.preventDefault(); flee(); }, { passive: false }));
+noBtn.addEventListener("click", e => { e.preventDefault(); flee(); });
+noBtn.addEventListener("focus", () => { noBtn.blur(); flee(); });
+noBtn.tabIndex = -1;
+document.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || !$("#s2").classList.contains("active")) return;
+  const r = noBtn.getBoundingClientRect();
+  const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
+  const dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+  if (Math.hypot(dx, dy) < 100) flee();
+});
+addEventListener("resize", () => { if (noBtn.classList.contains("fleeing")) flee(); });
+
+/* ---------- Szene 3: Termine ---------- */
+let chosen = "";
+const d1 = $("#d1"), d2 = $("#d2");
+d1.addEventListener("input", () => { $("#confirm").disabled = !d1.value.trim(); });
+yesBtn.addEventListener("click", () => show("#s3"));
+
+/* ---------- Szene 4 ---------- */
+function replyText() {
+  return `Ja, passt! Meine Vorschläge: ${chosen}`;
+}
+$("#confirm").addEventListener("click", () => {
+  chosen = [d1.value.trim(), d2.value.trim()].filter(Boolean).join(" oder ");
+  const c = $("#comment").value.trim();
+  $("#summary").textContent = `Termin: ${chosen} · Programm: ${CONFIG.dateIdea}` + (c ? ` · Anmerkung: ${c}` : "");
+  $("#copytext").textContent = replyText();
+  show("#s4");
+});
+$("#send").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(replyText()); $("#send").textContent = "Kopiert ✔"; }
+  catch (e) { $("#send").textContent = "Bitte selbst schreiben 🙂"; }
+});
+
+boot();
+</script>
+</body>
+</html>
